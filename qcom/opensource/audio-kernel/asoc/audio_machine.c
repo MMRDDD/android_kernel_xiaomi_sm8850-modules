@@ -1369,7 +1369,7 @@ static struct snd_soc_dai_link msm_tdm_dai_links[] = {
 	},
 #if defined(CONFIG_TARGET_PRODUCT_MYRON) || defined(CONFIG_TARGET_PRODUCT_PUDDING) || \
 	defined(CONFIG_TARGET_PRODUCT_POPSICLE) || defined(CONFIG_TARGET_PRODUCT_PANDORA) || \
-	defined(CONFIG_TARGET_PRODUCT_BYRON)
+	defined(CONFIG_TARGET_PRODUCT_BYRON) || defined(CONFIG_TARGET_PRODUCT_NEZHA)
 	{
 		.name = LPASS_BE_PRI_TDM_RX_0_VIRT,
 		.stream_name = LPASS_BE_PRI_TDM_RX_0_VIRT,
