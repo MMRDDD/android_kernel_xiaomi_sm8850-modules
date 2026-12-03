@@ -12,6 +12,13 @@ _XIAOMI_TARGETS = {
         "modules": ["tfa98xx_dlkm"],
         "config_options": ["CONFIG_TARGET_PRODUCT_MYRON"],
     },
+    "nezha": {
+        "modules": ["tas25xx_dlkm"],
+        "config_options": [
+            "CONFIG_SND_SOC_TAS25XX",
+            "CONFIG_TARGET_PRODUCT_NEZHA",
+        ],
+    },
     "pandora": {
         "modules": ["cs35l43_dlkm"],
         "config_options": [

@@ -643,6 +643,21 @@ audio_modules.register(
     deps = [soc_label("%b/drivers/misc/miev")],
 )
 
+# >>>> TAS25XX MODULE <<<<
+audio_modules.register(
+    name = "tas25xx_dlkm",
+    path = ASOC_CODECS_PATH + "/tas25xx",
+    config_option = "CONFIG_SND_SOC_TAS25XX",
+    srcs = [
+        "src/tas25xx-codec.c",
+        "src/tas25xx-regmap.c",
+        "src/tas25xx.c",
+        "src/tas25xx-logic.c",
+        "src/tas25xx-regbin-parser.c",
+        "src/tas25xx-misc.c",
+    ],
+)
+
 # >>>> TFA986X MODULE <<<<
 audio_modules.register(
     name = "tfa98xx_dlkm",
@@ -655,4 +670,19 @@ audio_modules.register(
         "src/tfa98xx.c",
     ],
     deps = [soc_label("%b/drivers/misc/miev")],
+)
+
+# >>>> TAS25XX MODULE <<<<
+audio_modules.register(
+    name = "tas25xx_dlkm",
+    path = ASOC_CODECS_PATH + "/tas25xx",
+    config_option = "CONFIG_SND_SOC_TAS25XX",
+    srcs = [
+        "src/tas25xx-codec.c",
+        "src/tas25xx-regmap.c",
+        "src/tas25xx.c",
+        "src/tas25xx-logic.c",
+        "src/tas25xx-regbin-parser.c",
+        "src/tas25xx-misc.c",
+    ],
 )
