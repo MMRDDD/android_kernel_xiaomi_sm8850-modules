@@ -1653,7 +1653,8 @@ int mi_dsi_panel_set_dc_mode_locked(struct dsi_panel *panel, bool enable, int bl
 		}
 
 		if (enable) {
-			if (mi_get_panel_id(mi_cfg->mi_panel_id) == P2_PANEL_PA) {
+			if (mi_get_panel_id(mi_cfg->mi_panel_id) == P2_PANEL_PA ||
+				mi_get_panel_id(mi_cfg->mi_panel_id) == P1_PANEL_PA) {
 				rc = mi_dsi_panel_update_dc_param_P2(panel, DSI_CMD_SET_MI_DC_ON, bl_lvl);
 				if (rc)
 					DISP_ERROR("failed to update p2 dc on param\n");
@@ -1676,7 +1677,8 @@ int mi_dsi_panel_set_dc_mode_locked(struct dsi_panel *panel, bool enable, int bl
 			}
 			mi_cfg->real_dc_state = FEATURE_ON;
 		} else {
-			if (mi_get_panel_id(mi_cfg->mi_panel_id) == P2_PANEL_PA) {
+			if (mi_get_panel_id(mi_cfg->mi_panel_id) == P2_PANEL_PA ||
+				mi_get_panel_id(mi_cfg->mi_panel_id) == P1_PANEL_PA) {
 				rc = mi_dsi_panel_update_dc_param_P2(panel, DSI_CMD_SET_MI_DC_OFF, bl_lvl);
 				if (rc)
 					DISP_ERROR("failed to update p2 dc off param\n");
@@ -2051,6 +2053,11 @@ int mi_dsi_panel_set_disp_param(struct dsi_panel *panel, struct disp_feature_ctl
 			rc = mi_dsi_panel_set_dbi_by_temperature_locked_BYRON(panel, ctl->feature_val);
 			DISP_DEBUG("[%s] dbi setting, rc=[%d]\n", panel->type, rc);
 		}
+		if (mi_get_panel_id_by_dsi_panel(panel) == P1_PANEL_PA ||
+			mi_get_panel_id_by_dsi_panel(panel) == P1_PANEL_PB) {
+			rc = mi_dsi_panel_set_dbi_by_temperature_locked_P1(panel, ctl->feature_val);
+			DISP_DEBUG("[%s] dbi setting, rc=[%d]\n", panel->type, rc);
+		}
 		mi_cfg->feature_val[DISP_FEATURE_DBI] = ctl->feature_val;
 		break;
 	case DISP_FEATURE_DDIC_ROUND_CORNER:
@@ -2332,6 +2339,8 @@ int mi_dsi_panel_set_nolp_locked(struct dsi_panel *panel)
 		mi_get_panel_id(panel->mi_cfg.mi_panel_id) == P3_PANEL_PA ||
 		mi_get_panel_id(panel->mi_cfg.mi_panel_id) == P11U_PANEL_PA ||
 		mi_get_panel_id(panel->mi_cfg.mi_panel_id) == Q200_PANEL_PA ||
+		mi_get_panel_id(panel->mi_cfg.mi_panel_id) == P1_PANEL_PA ||
+		mi_get_panel_id(panel->mi_cfg.mi_panel_id) == P1_PANEL_PB ||
 		mi_get_panel_id(panel->mi_cfg.mi_panel_id) == BYRON_PANEL_PA){
 			update_bl = panel->mi_cfg.last_bl_level;
 	}
@@ -2584,6 +2593,80 @@ int mi_dsi_panel_set_dbi_by_temperature_locked_P2_PB(struct dsi_panel *panel, in
 
 	DISP_INFO("[%s] temperature %d success to setting compensation\n", panel->type, real_temp_val);
 	mi_cfg->real_dbi_state = real_temp_val;
+	return rc;
+}
+
+int mi_dsi_panel_set_dbi_by_temperature_locked_P1(struct dsi_panel *panel, int temp_val)
+{
+	static const enum dsi_cmd_set_type p1_pa_dc_cmds[] = {
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_24,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_28,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_30,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_32,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_36,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_40,
+	};
+	static const enum dsi_cmd_set_type p1_pa_pwm_cmds[] = {
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_PWM_24,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_PWM_28,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_PWM_30,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_PWM_32,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_PWM_36,
+		DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_PWM_40,
+	};
+	struct mi_dsi_panel_cfg *mi_cfg;
+	enum mi_project_panel_id panel_id;
+	enum dsi_cmd_set_type cmd;
+	int rc = 0;
+	int idx;
+
+	if (!panel) {
+		DISP_ERROR("invalid params\n");
+		return -EINVAL;
+	}
+
+	mi_cfg = &panel->mi_cfg;
+	panel_id = mi_get_panel_id_by_dsi_panel(panel);
+
+	if (panel_id == P1_PANEL_PB) {
+		if (temp_val < 24)
+			cmd = DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_OFF;
+		else if (temp_val < 28)
+			cmd = DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_24;
+		else if (temp_val < 32)
+			cmd = DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_28;
+		else if (temp_val < 36)
+			cmd = DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_32;
+		else if (temp_val < 40)
+			cmd = DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_36;
+		else
+			cmd = DSI_CMD_SET_MI_DBI_BY_TEMPERATURE_DC_40;
+	} else if (panel_id == P1_PANEL_PA) {
+		if (temp_val < 28)
+			idx = 0;
+		else if (temp_val < 30)
+			idx = 1;
+		else if (temp_val < 32)
+			idx = 2;
+		else if (temp_val < 36)
+			idx = 3;
+		else if (temp_val < 40)
+			idx = 4;
+		else
+			idx = 5;
+		cmd = (mi_cfg->feature_val[DISP_FEATURE_DC] == FEATURE_ON) ?
+			p1_pa_dc_cmds[idx] : p1_pa_pwm_cmds[idx];
+	} else {
+		DISP_INFO("[%s] temperature %d success to setting compensation\n",
+			panel->type, temp_val);
+		mi_cfg->real_dbi_state = temp_val;
+		return 0;
+	}
+
+	rc = dsi_panel_tx_cmd_set(panel, cmd, false);
+	DISP_INFO("[%s] temperature %d success to setting compensation\n",
+		panel->type, temp_val);
+	mi_cfg->real_dbi_state = temp_val;
 	return rc;
 }
 

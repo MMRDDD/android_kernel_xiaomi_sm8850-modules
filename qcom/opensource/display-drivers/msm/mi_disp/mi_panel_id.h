@@ -25,6 +25,7 @@
 #define Q200_42_02_0A_PANEL_ID 0x513230305042020A
 #define Q200_42_06_0A_PANEL_ID 0x513230305342060A
 #define P11U_42_0D_0A_PANEL_ID   0x5031315500420D0A
+#define P1_42_02_0A_PANEL_ID   0x000050310042020A
 #define P1_42_0D_0B_PANEL_ID   0x0000503100420D0B
 #define BYRON_42_0D_0A_PANEL_ID  0x0050335300420D0A
 
@@ -42,6 +43,7 @@ enum mi_project_panel_id {
 	Q200_PANEL_PA,
 	Q200_PANEL_SA,
 	P11U_PANEL_PA,
+	P1_PANEL_PA,
 	P1_PANEL_PB,
 	BYRON_PANEL_PA,
 	PANEL_ID_MAX
@@ -54,6 +56,7 @@ enum mi_project_panel_id {
 #define Q200_PANEL_PA_PANEL_INFO   "mdss_dsi_q200_42_02_0a_prim_dsc_cmd"
 #define Q200_PANEL_SA_PANEL_INFO   "mdss_dsi_q200_42_06_0a_sec_dsc_cmd"
 #define P11U_PANEL_PA_PANEL_INFO   "mdss_dsi_p11u_42_0d_0a_dsc_cmd"
+#define P1_PANEL_PA_PANEL_INFO     "mdss_dsi_p1_42_02_0a_prim_dsc_cmd"
 #define P1_PANEL_PB_PANEL_INFO     "mdss_dsi_p1_42_0d_0b_prim_dsc_cmd"
 #define BYRON_PANEL_PA_PANEL_INFO  "mdss_dsi_byron_42_0d_0a_dsc_cmd"
 
@@ -167,6 +170,15 @@ static inline enum mi_panel_build_id mi_get_panel_build_id(u64 mi_panel_id, u64 
 		return build_id;
 	case P11U_42_0D_0A_PANEL_ID:
 		return build_id;
+	case P1_42_02_0A_PANEL_ID:
+		switch (build_id) {
+			case 0x10:
+				return PANEL_P01;
+			case 0x40:
+				return PANEL_P10;
+			default:
+				return PANEL_MAX;
+		}
 	case P1_42_0D_0B_PANEL_ID:
 		switch (build_id) {
 			case 0x00:
@@ -206,6 +218,8 @@ static inline enum mi_project_panel_id mi_get_panel_id(u64 mi_panel_id)
 		return Q200_PANEL_SA;
 	case P11U_42_0D_0A_PANEL_ID:
 		return P11U_PANEL_PA;
+	case P1_42_02_0A_PANEL_ID:
+		return P1_PANEL_PA;
 	case P1_42_0D_0B_PANEL_ID:
 		return P1_PANEL_PB;
 	case BYRON_42_0D_0A_PANEL_ID:
@@ -232,6 +246,8 @@ static inline const char *mi_get_panel_id_name(u64 mi_panel_id)
 		return "Q200_PANEL_SA";
 	case P11U_PANEL_PA:
 		return "P11U_PANEL_PA";
+	case P1_PANEL_PA:
+		return "P1_PANEL_PA";
 	case P1_PANEL_PB:
 		return "P1_PANEL_PB";
 	case BYRON_PANEL_PA:
@@ -258,6 +274,8 @@ static inline const char *mi_get_panel_info(struct dsi_panel *panel)
 		return Q200_PANEL_SA_PANEL_INFO;
 	case P11U_PANEL_PA:
 		return P11U_PANEL_PA_PANEL_INFO;
+	case P1_PANEL_PA:
+		return P1_PANEL_PA_PANEL_INFO;
 	case P1_PANEL_PB:
 		return P1_PANEL_PB_PANEL_INFO;
 	case BYRON_PANEL_PA:
@@ -290,6 +308,7 @@ static inline bool is_use_nvt_dsc_config(u64 mi_panel_id)
 {
 	switch(mi_panel_id) {
 	case P2_42_02_0A_PANEL_ID:
+	case P1_42_02_0A_PANEL_ID:
 		return true;
 	default:
 		return false;

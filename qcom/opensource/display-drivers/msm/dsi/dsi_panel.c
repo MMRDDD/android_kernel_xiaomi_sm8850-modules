@@ -6096,6 +6096,8 @@ int dsi_panel_set_nolp(struct dsi_panel *panel)
 		case P3_PANEL_PA:
 		case P11U_PANEL_PA:
 		case Q200_PANEL_PA:
+		case P1_PANEL_PA:
+		case P1_PANEL_PB:
 		case BYRON_PANEL_PA:
 			rc = mi_dsi_panel_set_nolp_locked(panel);
 			break;
@@ -6986,6 +6988,11 @@ int dsi_panel_enable(struct dsi_panel *panel)
 		}
 		if (mi_get_panel_id_by_dsi_panel(panel) == BYRON_PANEL_PA) {
 			rc = mi_dsi_panel_set_dbi_by_temperature_locked_BYRON(panel, panel->mi_cfg.feature_val[DISP_FEATURE_DBI]);
+			DISP_DEBUG("[%s] dbi setting, rc=[%d]\n", panel->type, rc);
+		}
+		if (mi_get_panel_id_by_dsi_panel(panel) == P1_PANEL_PA ||
+			mi_get_panel_id_by_dsi_panel(panel) == P1_PANEL_PB) {
+			rc = mi_dsi_panel_set_dbi_by_temperature_locked_P1(panel, panel->mi_cfg.feature_val[DISP_FEATURE_DBI]);
 			DISP_DEBUG("[%s] dbi setting, rc=[%d]\n", panel->type, rc);
 		}
 	}

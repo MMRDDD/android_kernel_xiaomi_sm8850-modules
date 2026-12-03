@@ -382,6 +382,8 @@ int mi_dsi_panel_set_dbi_by_temperature_locked_P2(struct dsi_panel *panel, int t
 int mi_dsi_panel_set_dbi_by_temperature_P2_PB(struct dsi_panel *panel, int temp_val);
 int mi_dsi_panel_set_dbi_by_temperature_locked_P2_PB(struct dsi_panel *panel, int temp_val);
 
+int mi_dsi_panel_set_dbi_by_temperature_locked_P1(struct dsi_panel *panel, int temp_val);
+
 int mi_dsi_panel_set_dbi_by_temperature_locked_BYRON(struct dsi_panel *panel, int temp_val);
 
 int mi_dsi_panel_set_dbi_by_temperature_Q200(struct dsi_panel *panel, int temp_val);
