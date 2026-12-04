@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+load(":define_modules.bzl", "define_modules")
+
+define_modules("canoe_consolidate")
+define_modules("canoe_perf")
