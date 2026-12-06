@@ -264,21 +264,13 @@ static const struct proc_ops proc_tp_ops = {
 static struct proc_dir_entry *create_proc_node(char *name, const struct proc_ops *proc_ops, xiaomi_touch_driver_param_t *xiaomi_touch_driver_param)
 {
 	struct proc_dir_entry *pde = proc_create_data(name, 0644, NULL, proc_ops, xiaomi_touch_driver_param);
-	kuid_t uid;
-	kgid_t gid;
 
 	if (!pde) {
 		LOG_ERROR("proc_create_data has error, exit!");
 		return NULL;
 	}
 
-	uid = make_kuid(current_user_ns(), 1000);
-	if (!uid_valid(uid))
-		uid = KUIDT_INIT(1000);
-	gid = make_kgid(current_user_ns(), 1000);
-	if (!gid_valid(gid))
-		gid = KGIDT_INIT(1000);
-	proc_set_user(pde, uid, gid);
+	proc_set_user(pde, KUIDT_INIT(1000), KGIDT_INIT(1000));
 
 	return pde;
 }
